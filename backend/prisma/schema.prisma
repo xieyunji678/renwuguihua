@@ -1,0 +1,152 @@
+// Prisma Schema for Life Planning Website
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户模型
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  username  String    @unique
+  password  String
+  avatar    String?
+  bio       String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  goals        Goal[]
+  tasks        Task[]
+  achievements Achievement[]
+  sessions     Session[]
+
+  @@map("users")
+}
+
+// 会话模型（JWT刷新令牌）
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  refreshToken String   @unique
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// 目标模型
+model Goal {
+  id          String       @id @default(uuid())
+  userId      String
+  title       String
+  description String?
+  category    GoalCategory
+  status      GoalStatus   @default(PLANNING)
+  targetDate  DateTime?
+  startDate   DateTime?
+  progress    Int          @default(0) // 0-100
+  priority    Priority     @default(MEDIUM)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  completedAt DateTime?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+  milestones  Milestone[]
+
+  @@map("goals")
+}
+
+// 里程碑（目标分解）
+model Milestone {
+  id          String    @id @default(uuid())
+  goalId      String
+  title       String
+  description String?
+  targetDate  DateTime?
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  order       Int
+  createdAt   DateTime  @default(now())
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@map("milestones")
+}
+
+// 任务模型
+model Task {
+  id            String     @id @default(uuid())
+  userId        String
+  goalId        String?
+  title         String
+  description   String?
+  status        TaskStatus @default(TODO)
+  priority      Priority   @default(MEDIUM)
+  dueDate       DateTime?
+  estimatedTime Int?       // 预估时间（分钟）
+  actualTime    Int?       // 实际时间（分钟）
+  tags          String[]   // 标签数组
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  completedAt   DateTime?
+
+  user User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal  Goal? @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
+  @@map("tasks")
+}
+
+// 成就模型
+model Achievement {
+  id          String   @id @default(uuid())
+  userId      String
+  title       String
+  description String?
+  icon        String?
+  earnedAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("achievements")
+}
+
+// 枚举类型
+enum GoalCategory {
+  CAREER        // 职业
+  HEALTH        // 健康
+  EDUCATION     // 教育
+  FINANCE       // 财务
+  RELATIONSHIP  // 人际关系
+  PERSONAL      // 个人成长
+  OTHER         // 其他
+}
+
+enum GoalStatus {
+  PLANNING    // 计划中
+  IN_PROGRESS // 进行中
+  PAUSED      // 暂停
+  COMPLETED   // 已完成
+  CANCELLED   // 已取消
+}
+
+enum TaskStatus {
+  TODO        // 待办
+  IN_PROGRESS // 进行中
+  COMPLETED   // 已完成
+  CANCELLED   // 已取消
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
