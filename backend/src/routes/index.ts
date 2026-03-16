@@ -1,18 +1,18 @@
 import { Router } from 'express';
 
-// Import route modules (will be created later)
-// import authRoutes from './auth.routes';
-// import goalRoutes from './goal.routes';
-// import taskRoutes from './task.routes';
-// import analyticsRoutes from './analytics.routes';
+// Import route modules
+import authRoutes from './auth.routes';
+import goalRoutes from './goal.routes';
+import taskRoutes from './task.routes';
+import analyticsRoutes from './analytics.routes';
 
 const router = Router();
 
 // Mount routes
-// router.use('/auth', authRoutes);
-// router.use('/goals', goalRoutes);
-// router.use('/tasks', taskRoutes);
-// router.use('/analytics', analyticsRoutes);
+router.use('/auth', authRoutes);
+router.use('/goals', goalRoutes);
+router.use('/tasks', taskRoutes);
+router.use('/analytics', analyticsRoutes);
 
 // Placeholder to verify routes are working
 router.get('/', (req, res) => {

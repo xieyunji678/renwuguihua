@@ -1,5 +1,7 @@
 import { Priority } from './goal.types';
 
+export { Priority } from './goal.types';
+
 export enum TaskStatus {
   TODO = 'TODO',
   IN_PROGRESS = 'IN_PROGRESS',

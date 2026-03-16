@@ -27,4 +27,20 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunks
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'antd-vendor': ['antd', '@ant-design/icons'],
+          'query-vendor': ['@tanstack/react-query'],
+          'charts-vendor': ['recharts'],
+          // utils chunks
+          'utils': ['dayjs', 'axios'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000,
+  },
 });
